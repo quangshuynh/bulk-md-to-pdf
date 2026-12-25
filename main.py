@@ -30,7 +30,10 @@ def md_to_pdf(md_file, pdf_file):
 
 def convert_and_merge_md_files(folder_path, output_pdf):
     # Collect all .md files in the folder
-    md_files = [f for f in os.listdir(folder_path) if f.endswith('.md')]
+    md_files = sorted(
+        (f for f in os.listdir(folder_path) if f.endswith('.md')),
+        key=lambda name: (name.casefold(), name),
+    )
     pdf_files = []
 
     # Convert each .md file to PDF
