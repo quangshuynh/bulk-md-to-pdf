@@ -76,3 +76,14 @@ If your folder contains:
 - `summary.md`
 
 Running this script will create a single PDF named `merged_output.pdf` that combines the content of these Markdown files.
+
+## Chapter ordering
+
+Inputs are sorted by case-folded filename, with the original filename breaking
+ties. Use zero-padded prefixes such as `01-intro.md`, `02-body.md`, and
+`10-end.md` to make chapter order explicit on every filesystem. Non-Markdown
+files are ignored. Sorting does not depend on directory enumeration order.
+
+Run the isolated ordering tests with `python -m unittest discover -s tests -v`
+after installing the Python libraries above. Tests mock rendering and filesystem
+cleanup; wkhtmltopdf is not required for this check.
