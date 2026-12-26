@@ -6,7 +6,7 @@ This Python script converts all Markdown (`.md`) files in a specified folder int
 
 - **Converts Markdown files to PDF**: Each `.md` file in the folder is converted to a PDF.
 - **Merges PDFs**: Combines all individual PDFs into a single merged PDF file.
-- **Clean up**: Optionally deletes individual PDFs after merging.
+- **Safe output**: Keeps intermediate PDFs in a temporary folder and replaces the requested output only after a successful merge.
 
 ## Requirements
 
@@ -57,7 +57,7 @@ This Python script converts all Markdown (`.md`) files in a specified folder int
    - Find all `.md` files in the specified folder.
    - Convert each `.md` file to an individual PDF.
    - Merge all individual PDFs into a single PDF named `merged_output.pdf` (or as specified in `output_pdf`).
-   - Delete the individual PDFs (optional step in the script).
+   - Clean up temporary files, leaving any existing PDFs beside the Markdown files untouched unless explicitly selected as the output.
 
 3. The merged PDF will be saved at the location specified in `output_pdf`.
 
@@ -84,6 +84,6 @@ ties. Use zero-padded prefixes such as `01-intro.md`, `02-body.md`, and
 `10-end.md` to make chapter order explicit on every filesystem. Non-Markdown
 files are ignored. Sorting does not depend on directory enumeration order.
 
-Run the isolated ordering tests with `python -m unittest discover -s tests -v`
-after installing the Python libraries above. Tests mock rendering and filesystem
-cleanup; wkhtmltopdf is not required for this check.
+Run the ordering and output safety tests with `python -m unittest discover -s tests -v`
+after installing the Python libraries above. Tests use temporary directories and
+stub the renderer. They do not require wkhtmltopdf.

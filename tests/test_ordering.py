@@ -1,4 +1,5 @@
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, call, patch
@@ -16,16 +17,18 @@ class ChapterOrderingTests(unittest.TestCase):
                         ["02-body.md", "01-intro.md", "notes.txt", "10-end.md"]):
             with self.subTest(listing=listing):
                 merger = Mock()
-                with patch.object(converter.os, "listdir", return_value=listing), \
+                with tempfile.TemporaryDirectory() as folder, \
+                     patch.object(converter.os, "listdir", return_value=listing), \
                      patch.object(converter, "md_to_pdf") as render, \
-                     patch.object(converter, "PdfMerger", return_value=merger), \
-                     patch.object(converter.os, "remove"):
-                    converter.convert_and_merge_md_files("chapters", "merged.pdf")
+                     patch.object(converter, "PdfMerger", return_value=merger):
+                    output = Path(folder) / "merged.pdf"
+                    converter.convert_and_merge_md_files("chapters", output)
+                    self.assertTrue(output.is_file())
                 expected = [str(Path("chapters") / name) for name in chapters]
                 self.assertEqual([item.args[0] for item in render.call_args_list], expected)
                 self.assertEqual(merger.append.call_args_list,
-                                 [call(str(Path(value).with_suffix(".pdf"))) for value in expected])
-                merger.write.assert_called_once_with("merged.pdf")
+                                 [call(item.args[1]) for item in render.call_args_list])
+                merger.write.assert_called_once()
                 merger.close.assert_called_once_with()
 
     def test_case_folded_names_have_an_original_spelling_tie_breaker(self):
@@ -34,8 +37,10 @@ class ChapterOrderingTests(unittest.TestCase):
         converter = importlib.util.module_from_spec(spec)
         with patch("pdfkit.configuration"):
             spec.loader.exec_module(converter)
-        with patch.object(converter.os, "listdir", return_value=["a.md", "A.md"]), \
+        with tempfile.TemporaryDirectory() as folder, \
+             patch.object(converter.os, "listdir", return_value=["a.md", "A.md"]), \
              patch.object(converter, "md_to_pdf") as render, \
-             patch.object(converter, "PdfMerger"), patch.object(converter.os, "remove"):
-            converter.convert_and_merge_md_files("chapters", "merged.pdf")
+             patch.object(converter, "PdfMerger"):
+            converter.convert_and_merge_md_files("chapters", Path(folder) / "merged.pdf")
         self.assertEqual([Path(item.args[0]).name for item in render.call_args_list], ["A.md", "a.md"])
+        self.assertEqual(len({item.args[1].casefold() for item in render.call_args_list}), 2)
