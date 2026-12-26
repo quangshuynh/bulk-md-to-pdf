@@ -1,4 +1,7 @@
 import os
+from contextlib import closing
+from tempfile import TemporaryDirectory
+
 import markdown2
 import pdfkit
 from PyPDF2 import PdfMerger
@@ -34,27 +37,20 @@ def convert_and_merge_md_files(folder_path, output_pdf):
         (f for f in os.listdir(folder_path) if f.endswith('.md')),
         key=lambda name: (name.casefold(), name),
     )
-    pdf_files = []
 
-    # Convert each .md file to PDF
-    for md_file in md_files:
-        md_path = os.path.join(folder_path, md_file)
-        pdf_path = os.path.join(folder_path, md_file.replace('.md', '.pdf'))
-        md_to_pdf(md_path, pdf_path)
-        pdf_files.append(pdf_path)
+    # Stage on the destination filesystem so the final replace is atomic.
+    output_dir = os.path.dirname(os.path.abspath(output_pdf))
+    with TemporaryDirectory(dir=output_dir) as workspace:
+        staged = os.path.join(workspace, 'merged.pdf')
+        with closing(PdfMerger()) as merger:
+            for index, md_file in enumerate(md_files):
+                pdf_path = os.path.join(workspace, f'{index}.pdf')
+                md_to_pdf(os.path.join(folder_path, md_file), pdf_path)
+                merger.append(pdf_path)
 
-    # Merge all PDFs into one
-    merger = PdfMerger()
-    for pdf_file in pdf_files:
-        merger.append(pdf_file)
-
-    # Save the merged PDF
-    merger.write(output_pdf)
-    merger.close()
-
-    # Cleanup individual PDF files
-    for pdf_file in pdf_files:
-        os.remove(pdf_file)
+            with open(staged, 'wb') as stream:
+                merger.write(stream)
+        os.replace(staged, output_pdf)
 
     print(f"Merged PDF created at: {output_pdf}")
 
