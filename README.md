@@ -28,43 +28,31 @@ This Python script converts all Markdown (`.md`) files in a specified folder int
 2. **Install wkhtmltopdf**:
    - Download `wkhtmltopdf` from the official website: [https://wkhtmltopdf.org/downloads.html](https://wkhtmltopdf.org/downloads.html)
    - Follow the installation instructions for your OS.
-   - Note the installation path (e.g., `C:/Program Files/wkhtmltopdf/bin/wkhtmltopdf.exe` on Windows) as you will need it to configure the script.
-
-## Configuration
-
-1. Open the script and ensure that the path to `wkhtmltopdf` is correctly specified:
-
-    ```python
-    path_wkhtmltopdf = "C:/Program Files/wkhtmltopdf/bin/wkhtmltopdf.exe"  # Adjust this if needed
-    ```
-
-2. Set the folder path containing your `.md` files and the output path for the merged PDF in the `main()` function:
-
-    ```python
-    folder_path = 'C:/Users/user/Documents/Obsidian Vault/- Second Year/CSCI 243'  # Your folder with .md files
-    output_pdf = 'C:/Users/user/Desktop/output/merged_output.pdf'                   # Path for the merged output PDF
-    ```
+   - Add the executable to your `PATH` or pass its location with `--wkhtmltopdf`.
 
 ## Usage
 
-1. Run the script with Python:
+Pass the input folder and the merged PDF filename. Quote paths containing spaces.
 
-    ```bash
-    python main.py
-    ```
+```bash
+python main.py "Course notes" "Merged notes.pdf"
+```
 
-2. The script will:
-   - Find all `.md` files in the specified folder.
-   - Convert each `.md` file to an individual PDF.
-   - Merge all individual PDFs into a single PDF named `merged_output.pdf` (or as specified in `output_pdf`).
-   - Clean up temporary files, leaving any existing PDFs beside the Markdown files untouched unless explicitly selected as the output.
+If wkhtmltopdf is outside your `PATH`, supply the executable explicitly:
 
-3. The merged PDF will be saved at the location specified in `output_pdf`.
+```bash
+python main.py "Course notes" "Merged notes.pdf" --wkhtmltopdf "Local tools/bin/wkhtmltopdf"
+```
+
+On Windows, include the `.exe` extension. The input and output folders must
+already exist. The converter replaces the requested PDF only after a
+successful merge and leaves other PDFs alone. Run `python main.py --help`
+to see all arguments.
 
 ## Troubleshooting
 
-- **FileNotFoundError with wkhtmltopdf**:
-  Ensure that `wkhtmltopdf` is installed and the path in `path_wkhtmltopdf` is correct.
+- **Missing wkhtmltopdf**:
+  Check that `--wkhtmltopdf` points to the executable file, not its folder.
 - **Permission Errors**:
   Check that you have the necessary permissions for the folder where PDFs are saved.
 
@@ -84,6 +72,6 @@ ties. Use zero-padded prefixes such as `01-intro.md`, `02-body.md`, and
 `10-end.md` to make chapter order explicit on every filesystem. Non-Markdown
 files are ignored. Sorting does not depend on directory enumeration order.
 
-Run the ordering and output safety tests with `python -m unittest discover -s tests -v`
+Run the tests with `python -m unittest discover -s tests -v`
 after installing the Python libraries above. Tests use temporary directories and
 stub the renderer. They do not require wkhtmltopdf.
